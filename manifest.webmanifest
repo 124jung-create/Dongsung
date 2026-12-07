@@ -1,0 +1,17 @@
+{
+  "name": "스스로 한 걸음",
+  "short_name": "한 걸음",
+  "description": "기숙사 생활을 하는 중학생의 하루 자기관리·학습관리 도우미. 기록은 이 폰에만 저장돼요.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6f9",
+  "theme_color": "#2557d6",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

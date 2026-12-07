@@ -1,0 +1,89 @@
+// 앱 시작: 설정 적용 → 상단 바·하단 탭 → 라우터
+import { h } from './ui/dom.js';
+import { messages } from '../data/messages.js';
+import { store, loadProfile } from './core/store.js';
+import { applySettings } from './ui/theme.js';
+import { createTopbar } from './ui/topbar.js';
+import { createTabbar } from './ui/tabbar.js';
+import { createRouter } from './router.js';
+import { onboardingGuard } from './core/flow.js';
+import { stubScreen } from './screens/stub.js';
+import { settingsScreen } from './screens/settings.js';
+import { welcomeScreen } from './screens/welcome.js';
+import { homeScreen } from './screens/home.js';
+import { checkScreen } from './screens/check.js';
+import { doneScreen } from './screens/done.js';
+import { calendarScreen } from './screens/calendar.js';
+import { planScreen } from './screens/plan.js';
+import { tasksScreen } from './screens/tasks.js';
+import { taskFormScreen } from './screens/task-form.js';
+import { weekScreen } from './screens/week.js';
+import { weekReviewScreen } from './screens/week-review.js';
+import { weekSummaryScreen } from './screens/week-summary.js';
+import { helpScreen } from './screens/help.js';
+import { aboutScreen } from './screens/about.js';
+import { pruneStore } from './core/prune.js';
+import { requestPersist } from './core/persist.js';
+import { today } from './core/clock.js';
+
+applySettings(loadProfile(store));
+pruneStore(today()); // 오래된 기록 정리(최근 200일 · 끝낸 과제 60일). 바뀐 것만 저장한다.
+if (loadProfile(store).onboarded) requestPersist(); // 지원하는 기기에서만 "기록을 지우지 말아 달라"고 요청(거절돼도 그대로 동작)
+
+const s = messages.screens;
+const stub = (title) => () => stubScreen(title);
+
+// 경로 목록(PLAN 3.2). 구현된 화면부터 stub을 교체한다.
+const routes = [
+  { path: '/', title: s.home, render: homeScreen },
+  { path: '/welcome', title: s.welcome, render: welcomeScreen },
+  { path: '/check', title: s.check, render: checkScreen },
+  { path: '/plan', title: s.plan, render: planScreen },
+  { path: '/done', title: s.done, render: doneScreen },
+  { path: '/tasks', title: s.tasks, render: tasksScreen },
+  { path: '/tasks/new', title: s.taskNew, render: taskFormScreen },
+  { path: '/tasks/:id', title: s.taskEdit, render: taskFormScreen },
+  { path: '/week', title: s.week, render: weekScreen },
+  { path: '/week/review', title: s.weekReview, render: weekReviewScreen },
+  { path: '/week/summary', title: s.weekSummary, render: weekSummaryScreen },
+  { path: '/calendar', title: s.calendar, render: calendarScreen },
+  { path: '/settings', title: s.settings, render: settingsScreen },
+  { path: '/help', title: s.help, render: helpScreen },
+  { path: '/about', title: s.about, render: aboutScreen },
+];
+
+const topbar = createTopbar();
+const tabbar = createTabbar();
+const main = h('main', { class: 'main', id: 'main' });
+const app = document.getElementById('app');
+app.append(topbar.el, main, tabbar.el);
+
+const router = createRouter({
+  routes,
+  outlet: main,
+  guard: (ctx) => onboardingGuard(loadProfile(store), ctx.path), // 첫 실행 전에는 안내 화면으로
+  onRoute(ctx, route) {
+    topbar.update();
+    tabbar.setActive(ctx.path);
+    app.classList.toggle('app--focus', ctx.path === '/welcome');
+    document.title = `${route.title} · ${messages.appName}`;
+    window.scrollTo(0, 0);
+    const heading = main.querySelector('h1');
+    if (heading) heading.focus({ preventScroll: true }); // 화면이 바뀐 것을 보조 기술에 알림
+  },
+});
+router.start();
+
+// 화면을 열어 둔 채 저장이 처음 안 되었을 때, 그 화면에 바로 한 줄 알린다(화면이 이미 알린 경우는 건너뜀)
+store.onFail(() => {
+  setTimeout(() => {
+    if (main.querySelector('.storage-note')) return;
+    const heading = main.querySelector('h1');
+    if (heading) heading.after(h('p', { class: 'storage-note', id: 'global-save-note', role: 'status' }, messages.saveFailedNow));
+  }, 0);
+});
+
+// 오래 열어 둔 화면이 다음 날이 되었을 때 날짜를 다시 맞춘다
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') topbar.update();
+});
