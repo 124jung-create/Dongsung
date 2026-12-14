@@ -1,8 +1,10 @@
 // 통계 — 모두 순수 함수. 원칙: 해낸 것만 센다(퍼센트·연속 기록·순위 없음).
 import { addDays, diffDays, mondayOf, weekDays, weekdayOf, isWeekday, daysInMonth } from './dates.js';
 import { dayCount } from './days.js';
+import { STAGES } from '../../data/plant.js';
 
-export const MILESTONES = [10, 30, 50, 100, 200];
+// 누적 마일스톤 = 화분이 자라는 숫자(10·30·50·100·200·300). 축하가 두 번 나지 않게 하나로 쓴다.
+export const MILESTONES = STAGES.slice(1).map((s) => s.min);
 
 const has = (days, key) => dayCount(days[key]) >= 1;
 

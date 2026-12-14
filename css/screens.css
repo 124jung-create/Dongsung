@@ -103,7 +103,7 @@ a.chip--btn { text-decoration: none; color: inherit; }
 /* ---- 단계 4: 도움 · 개인정보 · 아래 링크 ---- */
 .footer-links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); justify-content: center; margin-top: var(--sp-4); }
 a.linkbtn { display: inline-flex; align-items: center; }
-.plain-list { margin: 0; padding-left: 1.2em; }
+.plain-list { margin: 0; padding-left: 1.2em; list-style: disc; }
 .plain-list li + li { margin-top: var(--sp-2); }
 .help-list { list-style: none; margin: 0; padding: 0; }
 .help-item { padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
@@ -177,3 +177,37 @@ textarea.text-input { min-height: 88px; resize: vertical; font: inherit; line-he
 #summary-sent + .btn { margin-top: var(--sp-3); }
 .card + .btn--main { margin-top: var(--sp-3); }
 .form-error:empty + .card, .form-error:empty + .btn--main { margin-top: var(--sp-3); }
+
+/* ---- 단계 4-2: AI 코치 · 맞춤 칭찬 · 나의 화분 ---- */
+.home-more { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-3); }
+.done__like { min-height: var(--tap-min); }
+#done-like-status { margin-bottom: var(--sp-3); }
+.done__card .plant { margin-top: var(--sp-3); }
+
+/* 그림은 밝은 동그라미 배경을 스스로 가지고 있어 어두운 화면에서도 잘 보인다 */
+.plant { position: relative; width: 10rem; max-width: 100%; margin: 0 auto var(--sp-3); }
+.plant__img { display: block; width: 100%; height: auto; }
+.plant__sticker { position: absolute; right: 0; bottom: 0; width: 30%; height: auto; }
+.plant--small { width: 7rem; }
+.garden-now { text-align: center; }
+.screen--garden .card { margin-bottom: var(--sp-4); }
+.sticker-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sticker-btn { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap-min); }
+
+.coach-intro { margin-bottom: var(--sp-3); }
+.coach-status:empty { margin: 0; }
+.coach-status { margin-bottom: var(--sp-3); }
+.coach-banner { margin-bottom: var(--sp-3); font-weight: 700; }
+.screen--coach .card { margin-bottom: var(--sp-3); }
+.insight__badge { display: inline-block; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 0 var(--sp-2); font-size: var(--fs-small); margin-bottom: var(--sp-2); }
+.insight__text { font-weight: 700; margin-bottom: var(--sp-3); }
+.insight__choices { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.insight__choices .chip { min-height: var(--tap-min); min-width: 5.5rem; }
+.insight__whybtn { margin-top: var(--sp-2); min-height: var(--tap-min); }
+.insight__why p { font-size: var(--fs-small); }
+.insight__why p + p { margin-top: var(--sp-1); }
+#coach-tendency { margin-bottom: var(--sp-3); }
+#coach-hidden { margin-bottom: var(--sp-3); }
+.insight__choices .chip { justify-content: center; }
+.home-more .linkbtn, .insight__whybtn { padding-left: 0; padding-right: 0; }
+.screen--coach p, .screen--coach li, .screen--garden p, .done__line, .done__milestone { word-break: keep-all; overflow-wrap: break-word; }

@@ -71,6 +71,12 @@ export function homeScreen() {
       h('a', { class: 'btn btn--small', href: '#/week', id: 'home-goals-go' }, messages.homeCards.goalsAll),
     );
   }
+  // AI 코치·화분 진입: 카드를 늘리지 않고(홈 카드 최대 4장) "이번 주" 카드 안에 작은 링크로 둔다
+  weekCard.append(
+    h('p', { class: 'home-more', id: 'home-more' },
+      h('a', { class: 'linkbtn', href: '#/coach', id: 'link-coach' }, messages.homeLinks.coach),
+      h('a', { class: 'linkbtn', href: '#/garden', id: 'link-garden' }, messages.homeLinks.garden)),
+  );
   root.append(weekCard);
 
   // 마감이 가까운 과제 2개

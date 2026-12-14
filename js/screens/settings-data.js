@@ -9,10 +9,12 @@ import { store, loadProfile } from '../core/store.js';
 import { loadDays } from '../core/days.js';
 import { loadTasks } from '../core/tasks.js';
 import { loadWeeks } from '../core/weeks.js';
+import { loadExtras } from '../core/extras.js';
 import {
   buildBackup, parseBackup, backupFileName, applyImport, undoInfo, restoreUndo, discardUndo, clearAllRecords, describeRecords, MAX_BACKUP_CHARS,
 } from '../core/backup.js';
 import { persistState } from '../core/persist.js';
+import { pruneHeld, resumePruning } from '../core/prune.js';
 import { applySettings } from '../ui/theme.js';
 import { downloadText, readFileText } from '../ui/download.js';
 import { setStatus } from '../ui/save-status.js';
@@ -33,8 +35,27 @@ function recordParts(c) {
 function exportNow() {
   const t = today();
   const name = backupFileName(t);
-  downloadText(name, buildBackup({ profile: loadProfile(), days: loadDays(), tasks: loadTasks(), weeks: loadWeeks() }, t));
+  downloadText(name, buildBackup({ profile: loadProfile(), days: loadDays(), tasks: loadTasks(), weeks: loadWeeks(), extras: loadExtras() }, t));
   return name;
+}
+
+/** 날짜가 크게 바뀌어 오래된 기록 정리를 멈춘 상태: 알리고, 두 번 눌러야(처음 초점은 그만두기) 다시 켠다 */
+function holdNotice(onChanged) {
+  const area = h('div', { id: 'prune-area' });
+  const status = h('p', { class: 'note', id: 'prune-status', role: 'status' });
+  const start = h('button', { type: 'button', class: 'btn', id: 'prune-resume', onclick: () => ask() }, m.pruneResume);
+  function close() { clear(area); start.hidden = false; start.focus(); }
+  function ask() {
+    start.hidden = true;
+    const cancel = h('button', { type: 'button', class: 'btn btn--main', id: 'prune-cancel', onclick: close }, m.pruneCancel);
+    area.append(h('p', null, m.pruneConfirmText), cancel,
+      h('button', { type: 'button', class: 'btn', id: 'prune-confirm', onclick: () => {
+        if (resumePruning(today(), store).ok) onChanged(m.pruneDone);
+        else { close(); setStatus(status, messages.saveFailedNow, true); }
+      } }, m.pruneConfirm));
+    cancel.focus();
+  }
+  return h('div', { class: 'card card--soft', id: 'prune-hold' }, h('p', null, m.pruneHold), start, area, status);
 }
 
 /** 설정 화면에 붙일 카드 3장 [보관·백업·가져오기, 되돌리기(있을 때만), 모든 기록 지우기]. onChanged(알림 글)는 기록이 바뀐 뒤 화면을 다시 그리게 한다 */
@@ -63,6 +84,7 @@ export function dataCards({ onChanged }) {
       type: 'button', class: 'btn', id: 'import-apply',
       onclick: () => {
         const r = applyImport(parsed.data, today(), store);
+        if (!r.ok && r.error === 'partial') { applySettings(loadProfile()); onChanged(m.importPartial); return; } // 일부가 바뀜: 되돌리기 카드를 보여 준다
         if (!r.ok) { clear(importArea); importArea.append(h('p', { class: 'storage-note', id: 'import-save-error', role: 'alert' }, m.importSaveError)); return; }
         applySettings(loadProfile());
         onChanged(m.imported);
@@ -97,6 +119,7 @@ export function dataCards({ onChanged }) {
     h('p', { class: 'note note--top' }, m.dataIntro),
     h('p', { class: 'note' }, m.keepNote),
     persistLine,
+    pruneHeld(store) ? holdNotice(onChanged) : null,
     h('button', { type: 'button', class: 'btn btn--main', id: 'backup-export', onclick: () => { const n = exportNow(); setStatus(exportStatus, m.exported(n)); } }, m.exportButton),
     h('p', { class: 'note' }, m.exportNote(backupFileName(today()))),
     exportStatus,
@@ -116,12 +139,13 @@ export function dataCards({ onChanged }) {
         type: 'button', class: 'btn', id: 'undo-restore',
         onclick: () => {
           const r = restoreUndo(today(), store);
+          if (!r.ok && r.error === 'partial') { applySettings(loadProfile()); onChanged(m.importPartial); return; }
           if (!r.ok) { setStatus(undoStatus, m.undoSaveError, true); return; }
           applySettings(loadProfile());
           onChanged(m.undone);
         },
       }, m.undoButton),
-      h('button', { type: 'button', class: 'btn btn--small', id: 'undo-drop', onclick: () => { discardUndo(store); onChanged(m.undoDropped); } }, m.undoDrop),
+      h('button', { type: 'button', class: 'btn btn--small', id: 'undo-drop', onclick: () => { if (discardUndo(store)) onChanged(m.undoDropped); else setStatus(undoStatus, m.undoDropFailed, true); } }, m.undoDrop),
       undoStatus));
   }
 

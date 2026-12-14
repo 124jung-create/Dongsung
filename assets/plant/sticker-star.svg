@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<title>별</title>
+<circle cx="24" cy="24" r="23" fill="#ffffff" stroke="#4a4f66" stroke-width="2"/>
+<path d="M24 7 l5 11 12 1.5 -9 8 2.5 12 -10.500 -6.500 -10.500 6.500 2.500 -12 -9 -8 12 -1.500 z" fill="#f2b824" stroke="#7a5600" stroke-width="2" stroke-linejoin="round"/>
+</svg>

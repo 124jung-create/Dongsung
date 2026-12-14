@@ -1,7 +1,8 @@
 // 설정 (M9) — 생활 항목 바꾸기 · 화면 모양 · 강조 색 · 글자 크기 · 기록 보관(백업·가져오기·지우기). 바꾸면 바로 저장된다.
 import { h } from '../ui/dom.js';
 import { messages } from '../../data/messages.js';
-import { store, loadProfile, saveProfile, ACCENTS, THEMES, TEXT_SIZES } from '../core/store.js';
+import { store, loadProfile, saveProfile, ACCENTS, BASE_ACCENTS, THEMES, TEXT_SIZES } from '../core/store.js';
+import { unlocked } from '../core/plant.js';
 import { applySettings } from '../ui/theme.js';
 import { createHabitPicker } from '../ui/habit-picker.js';
 import { storageNote } from '../ui/storage-note.js';
@@ -51,6 +52,10 @@ export function settingsScreen(ctx, flash = '') {
     },
   });
 
+  // 처음 4색 + 화분이 자라며 열린 색(지금 쓰는 색은 항상 보인다)
+  const open = [...BASE_ACCENTS, ...unlocked(profile.totalChecks, 'color'), profile.accent];
+  const accents = ACCENTS.filter((a) => open.includes(a));
+
   const root = h('section', { class: 'screen' }, h('h1', { class: 'screen__title', tabindex: '-1' }, messages.screens.settings));
   const note = storageNote();
   if (note) root.append(note);
@@ -63,7 +68,8 @@ export function settingsScreen(ctx, flash = '') {
       { class: 'card' },
       h('h2', { class: 'card__title' }, m.lookTitle),
       optionGroup({ legend: m.theme, name: 'theme', options: THEMES, labels: m.themeOptions, current: profile.theme, onPick: (v) => update('theme', v) }),
-      optionGroup({ legend: m.accent, name: 'accent', options: ACCENTS, labels: m.accentOptions, current: profile.accent, onPick: (v) => update('accent', v) }),
+      optionGroup({ legend: m.accent, name: 'accent', options: accents, labels: m.accentOptions, current: profile.accent, onPick: (v) => update('accent', v) }),
+      accents.length < ACCENTS.length ? h('p', { class: 'note', id: 'accent-more' }, m.accentMore) : null,
       optionGroup({ legend: m.textSize, name: 'textSize', options: TEXT_SIZES, labels: m.textSizeOptions, current: profile.textSize, onPick: (v) => update('textSize', v) }),
       h('p', { class: 'note' }, m.savedNote),
     ),

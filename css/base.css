@@ -7,6 +7,10 @@
 :root[data-accent="green"]  { --a-l: #1b7a4b; --a-soft-l: #ddf3e6; --a-d: #6fd09a; --a-soft-d: #17372a; }
 :root[data-accent="purple"] { --a-l: #6a3fc2; --a-soft-l: #ece5fb; --a-d: #bfa3ff; --a-soft-d: #2f2550; }
 :root[data-accent="coral"]  { --a-l: #a83d0a; --a-soft-l: #fbe8dc; --a-d: #ff9d6b; --a-soft-d: #4a2c1c; }
+/* 나의 화분이 자라면 열리는 색 3종 */
+:root[data-accent="teal"]   { --a-l: #0b6a71; --a-soft-l: #daf0f2; --a-d: #66d2da; --a-soft-d: #12363a; }
+:root[data-accent="plum"]   { --a-l: #98235f; --a-soft-l: #fbe3ef; --a-d: #ff97c8; --a-soft-d: #471b32; }
+:root[data-accent="ocher"]  { --a-l: #745600; --a-soft-l: #f6edcf; --a-d: #e6c25a; --a-soft-d: #3b3010; }
 
 /* ---- 밝은 테마(기본) ---- */
 :root {

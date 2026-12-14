@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<title>씨앗</title>
+<circle cx="80" cy="80" r="78" fill="#f6f1e1" stroke="#7b6a4f" stroke-width="2"/>
+<path d="M48 112 H112 L104 146 H56 Z" fill="#a9552c"/>
+<rect x="42" y="102" width="76" height="12" rx="3" fill="#8c4220"/>
+<ellipse cx="80" cy="103" rx="32" ry="4" fill="#4f3522"/>
+<ellipse cx="80" cy="95" rx="9" ry="12" fill="#c9983f" stroke="#6b4a12" stroke-width="2" transform="rotate(25 80 95)"/>
+</svg>
